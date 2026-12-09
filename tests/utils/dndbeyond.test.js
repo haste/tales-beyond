@@ -7,234 +7,54 @@ import {
   processBlockTraitsAction,
 } from "~/utils/dndbeyond";
 
+import creature2014 from "../fixtures/character-sheet/v1.76.0/creature-2014-stats.html" with {
+  type: "text",
+};
+import creature2024 from "../fixtures/character-sheet/v1.76.0/creature-2024-stats.html" with {
+  type: "text",
+};
+import monster2014 from "../fixtures/monsters/v1.76.0/frog-2014-detail.html" with {
+  type: "text",
+};
+import monster2024 from "../fixtures/monsters/v1.76.0/frog-2024-detail.html" with {
+  type: "text",
+};
+
 describe("processBlockAbilities", () => {
-  // from D&D Beyond Character v1.69.76
-  describe("Character Sheet", () => {
-    test("Creature 2014", () => {
-      // Aboleth
-      document.body.innerHTML = `<div class="styles_stats__09JG6"><div class="styles_stat__NLMSG"><h2 class="styles_statHeading__CdoVq">STR</h2><p class="styles_statScore__D2e+d">21</p><p class="styles_statModifier__htjdl">(+5)</p></div><div class="styles_stat__NLMSG"><h2 class="styles_statHeading__CdoVq">DEX</h2><p class="styles_statScore__D2e+d">9</p><p class="styles_statModifier__htjdl">(-1)</p></div><div class="styles_stat__NLMSG"><h2 class="styles_statHeading__CdoVq">CON</h2><p class="styles_statScore__D2e+d">15</p><p class="styles_statModifier__htjdl">(+2)</p></div><div class="styles_stat__NLMSG"><h2 class="styles_statHeading__CdoVq">INT</h2><p class="styles_statScore__D2e+d">18</p><p class="styles_statModifier__htjdl">(+4)</p></div><div class="styles_stat__NLMSG"><h2 class="styles_statHeading__CdoVq">WIS</h2><p class="styles_statScore__D2e+d">15</p><p class="styles_statModifier__htjdl">(+2)</p></div><div class="styles_stat__NLMSG"><h2 class="styles_statHeading__CdoVq">CHA</h2><p class="styles_statScore__D2e+d">18</p><p class="styles_statModifier__htjdl">(+4)</p></div></div>`;
-      processBlockAbilities(document.body, "Aboleth");
+  test.each([
+    ["2014 character sheet", creature2014, false],
+    ["2024 character sheet", creature2024, true],
+    ["2014 monster detail", monster2014, false],
+    ["2024 monster detail", monster2024, true],
+  ])("%s", (_, html, hasSavingThrows) => {
+    document.body.innerHTML = html;
+    processBlockAbilities(document.body, "Frog");
 
-      const nodes = document.body.querySelectorAll("button");
-      expect(nodes).toHaveLength(6);
-
-      const [str, dex, con, int, wis, cha] = nodes;
-
-      for (const node of nodes) {
-        expect(node.className).toEqual(
+    const abilities = [
+      ["Strength", "1d20-5"],
+      ["Dexterity", "1d20+1"],
+      ["Constitution", "1d20-1"],
+      ["Intelligence", "1d20-5"],
+      ["Wisdom", "1d20-1"],
+      ["Charisma", "1d20-4"],
+    ];
+    const expected = abilities.flatMap(([ability, dice]) => {
+      const rolls = [[`Frog: ${ability}`, dice]];
+      if (hasSavingThrows) {
+        rolls.push([`Frog: ${ability} (Saving)`, dice]);
+      }
+      return rolls;
+    });
+    const rolls = Array.from(
+      document.body.querySelectorAll("button"),
+      (button) => {
+        expect(button.className).toBe(
           "integrated-dice__container tales-beyond-extension",
         );
-      }
-
-      expect(str.dataset.tsLabel).toEqual("Aboleth: Strength");
-      expect(str.dataset.tsDice).toEqual("1d20+5");
-
-      expect(dex.dataset.tsLabel).toEqual("Aboleth: Dexterity");
-      expect(dex.dataset.tsDice).toEqual("1d20-1");
-
-      expect(con.dataset.tsLabel).toEqual("Aboleth: Constitution");
-      expect(con.dataset.tsDice).toEqual("1d20+2");
-
-      expect(int.dataset.tsLabel).toEqual("Aboleth: Intelligence");
-      expect(int.dataset.tsDice).toEqual("1d20+4");
-
-      expect(wis.dataset.tsLabel).toEqual("Aboleth: Wisdom");
-      expect(wis.dataset.tsDice).toEqual("1d20+2");
-
-      expect(cha.dataset.tsLabel).toEqual("Aboleth: Charisma");
-      expect(cha.dataset.tsDice).toEqual("1d20+4");
-    });
-
-    test("Creature 2024", () => {
-      // Allosaurus
-      document.body.innerHTML = `<div class="styles_stats__09JG6"><table class="styles_statTable__DB9si styles_physical__rxR2j"><thead><tr><th></th><th></th><th>Mod</th><th>Save</th></tr></thead><tbody><tr><th>STR</th><td>19</td><td class="styles_modifier__oTi0D">+4</td><td class="styles_modifier__oTi0D">+4</td></tr><tr><th>DEX</th><td>13</td><td class="styles_modifier__oTi0D">+1</td><td class="styles_modifier__oTi0D">+1</td></tr><tr><th>CON</th><td>17</td><td class="styles_modifier__oTi0D">+3</td><td class="styles_modifier__oTi0D">+3</td></tr></tbody></table><table class="styles_statTable__DB9si styles_mental__hVd+c"><thead><tr><th></th><th></th><th>Mod</th><th>Save</th></tr></thead><tbody><tr><th>INT</th><td>2</td><td class="styles_modifier__oTi0D">-4</td><td class="styles_modifier__oTi0D">-4</td></tr><tr><th>WIS</th><td>12</td><td class="styles_modifier__oTi0D">+1</td><td class="styles_modifier__oTi0D">+1</td></tr><tr><th>CHA</th><td>5</td><td class="styles_modifier__oTi0D">-3</td><td class="styles_modifier__oTi0D">-3</td></tr></tbody></table></div>`;
-      processBlockAbilities(document.body, "Allosaurus");
-
-      const nodes = document.body.querySelectorAll("button");
-      expect(nodes).toHaveLength(12);
-
-      const [
-        strMod,
-        strSaving,
-        dexMod,
-        dexSaving,
-        conMod,
-        conSaving,
-        intMod,
-        intSaving,
-        wisMod,
-        wisSaving,
-        chaMod,
-        chaSaving,
-      ] = nodes;
-
-      for (const node of nodes) {
-        expect(node.className).toEqual(
-          "integrated-dice__container tales-beyond-extension",
-        );
-      }
-
-      expect(strMod.dataset.tsLabel).toEqual("Allosaurus: Strength");
-      expect(strMod.dataset.tsDice).toEqual("1d20+4");
-
-      expect(strSaving.dataset.tsLabel).toEqual(
-        "Allosaurus: Strength (Saving)",
-      );
-      expect(strSaving.dataset.tsDice).toEqual("1d20+4");
-
-      expect(dexMod.dataset.tsLabel).toEqual("Allosaurus: Dexterity");
-      expect(dexMod.dataset.tsDice).toEqual("1d20+1");
-
-      expect(dexSaving.dataset.tsLabel).toEqual(
-        "Allosaurus: Dexterity (Saving)",
-      );
-      expect(dexSaving.dataset.tsDice).toEqual("1d20+1");
-
-      expect(conMod.dataset.tsLabel).toEqual("Allosaurus: Constitution");
-      expect(conMod.dataset.tsDice).toEqual("1d20+3");
-
-      expect(conSaving.dataset.tsLabel).toEqual(
-        "Allosaurus: Constitution (Saving)",
-      );
-      expect(conSaving.dataset.tsDice).toEqual("1d20+3");
-
-      expect(intMod.dataset.tsLabel).toEqual("Allosaurus: Intelligence");
-      expect(intMod.dataset.tsDice).toEqual("1d20-4");
-
-      expect(intSaving.dataset.tsLabel).toEqual(
-        "Allosaurus: Intelligence (Saving)",
-      );
-      expect(intSaving.dataset.tsDice).toEqual("1d20-4");
-
-      expect(wisMod.dataset.tsLabel).toEqual("Allosaurus: Wisdom");
-      expect(wisMod.dataset.tsDice).toEqual("1d20+1");
-
-      expect(wisSaving.dataset.tsLabel).toEqual("Allosaurus: Wisdom (Saving)");
-      expect(wisSaving.dataset.tsDice).toEqual("1d20+1");
-
-      expect(chaMod.dataset.tsLabel).toEqual("Allosaurus: Charisma");
-      expect(chaMod.dataset.tsDice).toEqual("1d20-3");
-
-      expect(chaSaving.dataset.tsLabel).toEqual(
-        "Allosaurus: Charisma (Saving)",
-      );
-      expect(chaSaving.dataset.tsDice).toEqual("1d20-3");
-    });
-  });
-
-  describe("Monster Detail Page", () => {
-    // [2025-02-23] https://www.dndbeyond.com/monsters/16762-aboleth
-    test("2014", () => {
-      // Aboleth
-      document.body.innerHTML = `<div class="mon-stat-block__stat-block"> <div class="mon-stat-block__separator"> <img class="mon-stat-block__separator-img" alt="" src="https://www.dndbeyond.com/file-attachments/0/579/stat-block-header-bar.svg"> </div> <div class="ability-block"> <div class="ability-block__stat ability-block__stat--str"> <div class="ability-block__heading">STR</div> <div class="ability-block__data"> <span class="ability-block__score">21</span> <span class="ability-block__modifier">(+5)</span> </div> </div> <div class="ability-block__stat ability-block__stat--dex"> <div class="ability-block__heading">DEX</div> <div class="ability-block__data"> <span class="ability-block__score">9</span> <span class="ability-block__modifier">(-1)</span> </div> </div> <div class="ability-block__stat ability-block__stat--con"> <div class="ability-block__heading">CON</div> <div class="ability-block__data"> <span class="ability-block__score">15</span> <span class="ability-block__modifier">(+2)</span> </div> </div> <div class="ability-block__stat ability-block__stat--int"> <div class="ability-block__heading">INT</div> <div class="ability-block__data"> <span class="ability-block__score">18</span> <span class="ability-block__modifier">(+4)</span> </div> </div> <div class="ability-block__stat ability-block__stat--wis"> <div class="ability-block__heading">WIS</div> <div class="ability-block__data"> <span class="ability-block__score">15</span> <span class="ability-block__modifier">(+2)</span> </div> </div> <div class="ability-block__stat ability-block__stat--cha"> <div class="ability-block__heading">CHA</div> <div class="ability-block__data"> <span class="ability-block__score">18</span> <span class="ability-block__modifier">(+4)</span> </div> </div> </div> <div class="mon-stat-block__separator"> <img class="mon-stat-block__separator-img" alt="" src="https://www.dndbeyond.com/file-attachments/0/579/stat-block-header-bar.svg"> </div> </div>`;
-      processBlockAbilities(document.body, "Aboleth");
-
-      const nodes = document.body.querySelectorAll("button");
-      expect(nodes).toHaveLength(6);
-
-      const [str, dex, con, int, wis, cha] = nodes;
-
-      for (const node of nodes) {
-        expect(node.className).toEqual(
-          "integrated-dice__container tales-beyond-extension",
-        );
-      }
-
-      expect(str.dataset.tsLabel).toEqual("Aboleth: Strength");
-      expect(str.dataset.tsDice).toEqual("1d20+5");
-
-      expect(dex.dataset.tsLabel).toEqual("Aboleth: Dexterity");
-      expect(dex.dataset.tsDice).toEqual("1d20-1");
-
-      expect(con.dataset.tsLabel).toEqual("Aboleth: Constitution");
-      expect(con.dataset.tsDice).toEqual("1d20+2");
-
-      expect(int.dataset.tsLabel).toEqual("Aboleth: Intelligence");
-      expect(int.dataset.tsDice).toEqual("1d20+4");
-
-      expect(wis.dataset.tsLabel).toEqual("Aboleth: Wisdom");
-      expect(wis.dataset.tsDice).toEqual("1d20+2");
-
-      expect(cha.dataset.tsLabel).toEqual("Aboleth: Charisma");
-      expect(cha.dataset.tsDice).toEqual("1d20+4");
-    });
-
-    // [2025-02-23] https://www.dndbeyond.com/monsters/5194879-allosaurus
-    test("2024", () => {
-      // Allosaurus
-      document.body.innerHTML = `<div class="mon-stat-block-2024__stats"> <table class="stat-table physical"> <thead> <tr> <th> </th><th> </th><th>Mod</th> <th>Save</th> </tr> </thead> <tbody> <tr> <th>STR</th> <td>19</td> <td class="modifier">+4</td> <td class="modifier">+4</td> </tr> <tr> <th>DEX</th> <td>13</td> <td class="modifier">+1</td> <td class="modifier">+1</td> </tr> <tr> <th>CON</th> <td>17</td> <td class="modifier">+3</td> <td class="modifier">+3</td> </tr> </tbody> </table> <table class="stat-table mental"> <thead> <tr> <th> </th><th> </th><th>Mod</th> <th>Save</th> </tr> </thead> <tbody> <tr> <th>INT</th> <td>2</td> <td class="modifier">-4</td> <td class="modifier">-4</td> </tr> <tr> <th>WIS</th> <td>12</td> <td class="modifier">+1</td> <td class="modifier">+1</td> </tr> <tr> <th>CHA</th> <td>5</td> <td class="modifier">-3</td> <td class="modifier">-3</td> </tr> </tbody> </table> </div>`;
-      processBlockAbilities(document.body, "Allosaurus");
-
-      const nodes = document.body.querySelectorAll("button");
-      expect(nodes).toHaveLength(12);
-
-      const [
-        strMod,
-        strSaving,
-        dexMod,
-        dexSaving,
-        conMod,
-        conSaving,
-        intMod,
-        intSaving,
-        wisMod,
-        wisSaving,
-        chaMod,
-        chaSaving,
-      ] = nodes;
-
-      for (const node of nodes) {
-        expect(node.className).toEqual(
-          "integrated-dice__container tales-beyond-extension",
-        );
-      }
-
-      expect(strMod.dataset.tsLabel).toEqual("Allosaurus: Strength");
-      expect(strMod.dataset.tsDice).toEqual("1d20+4");
-
-      expect(strSaving.dataset.tsLabel).toEqual(
-        "Allosaurus: Strength (Saving)",
-      );
-      expect(strSaving.dataset.tsDice).toEqual("1d20+4");
-
-      expect(dexMod.dataset.tsLabel).toEqual("Allosaurus: Dexterity");
-      expect(dexMod.dataset.tsDice).toEqual("1d20+1");
-
-      expect(dexSaving.dataset.tsLabel).toEqual(
-        "Allosaurus: Dexterity (Saving)",
-      );
-      expect(dexSaving.dataset.tsDice).toEqual("1d20+1");
-
-      expect(conMod.dataset.tsLabel).toEqual("Allosaurus: Constitution");
-      expect(conMod.dataset.tsDice).toEqual("1d20+3");
-
-      expect(conSaving.dataset.tsLabel).toEqual(
-        "Allosaurus: Constitution (Saving)",
-      );
-      expect(conSaving.dataset.tsDice).toEqual("1d20+3");
-
-      expect(intMod.dataset.tsLabel).toEqual("Allosaurus: Intelligence");
-      expect(intMod.dataset.tsDice).toEqual("1d20-4");
-
-      expect(intSaving.dataset.tsLabel).toEqual(
-        "Allosaurus: Intelligence (Saving)",
-      );
-      expect(intSaving.dataset.tsDice).toEqual("1d20-4");
-
-      expect(wisMod.dataset.tsLabel).toEqual("Allosaurus: Wisdom");
-      expect(wisMod.dataset.tsDice).toEqual("1d20+1");
-
-      expect(wisSaving.dataset.tsLabel).toEqual("Allosaurus: Wisdom (Saving)");
-      expect(wisSaving.dataset.tsDice).toEqual("1d20+1");
-
-      expect(chaMod.dataset.tsLabel).toEqual("Allosaurus: Charisma");
-      expect(chaMod.dataset.tsDice).toEqual("1d20-3");
-
-      expect(chaSaving.dataset.tsLabel).toEqual(
-        "Allosaurus: Charisma (Saving)",
-      );
-      expect(chaSaving.dataset.tsDice).toEqual("1d20-3");
-    });
+        return [button.dataset.tsLabel, button.dataset.tsDice];
+      },
+    );
+    expect(rolls).toEqual(expected);
   });
 });
 

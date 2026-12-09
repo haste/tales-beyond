@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
 import { processIntegratedDice } from "~/characters";
-import mobileInitiative from "./fixtures/character-sheet/v1.76.0/on-initiative-mobile.html" with { type: "text" };
+import mobileInitiative from "./fixtures/character-sheet/v1.76.0/on-initiative-mobile.html" with {
+  type: "text",
+};
 
 test("mobile initiative keeps its label across an advantage marker", () => {
   const sheet = document.createElement("div");
