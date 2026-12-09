@@ -212,6 +212,10 @@ describe("diceRegex", () => {
         },
       ],
     },
+    {
+      input: "1-4 Charges",
+      expected: [],
+    },
     // In spells like Teleport (2014)
     {
       input: "01-05",

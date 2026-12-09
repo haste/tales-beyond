@@ -6,6 +6,7 @@
 
  * Fixed a missing initiative roll label when the mobile sheet shows an advantage indicator.
  * Fixed spell dice not updating when upcasting in the sidebar.
+ * Fixed charge ranges like 1-4 Charges being converted into dice buttons.
 
 ## 1.0.0 (2026-09-13)
 
