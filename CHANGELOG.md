@@ -5,6 +5,7 @@
 ### Bug fixes
 
  * Fixed a missing initiative roll label when the mobile sheet shows an advantage indicator.
+ * Fixed spell dice not updating when upcasting in the sidebar.
 
 ## 1.0.0 (2026-09-13)
 

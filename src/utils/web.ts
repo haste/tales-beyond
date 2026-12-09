@@ -72,6 +72,7 @@ export const getTextNodes = (root?: Element | null): Text[] => {
     (node: Node) =>
       node.parentElement &&
       node.parentElement.tagName !== "STYLE" &&
+      !node.parentElement.closest("[data-ts-dice-source]") &&
       node.textContent?.match(diceRegex) &&
       !isParentsProcessed(node.parentElement)
         ? NodeFilter.FILTER_ACCEPT

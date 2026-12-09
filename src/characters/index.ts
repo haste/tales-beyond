@@ -23,33 +23,59 @@ import {
   isParentsProcessed,
 } from "~/utils/web";
 
-const handleShortRestDice = (
+const shortRestDiceSelector = ".ct-reset-pane__hitdie-manager-dice > *";
+const spellModifierSelector = ".ct-spell-caster__modifier-amount";
+const sidebarDiceSelector = `${shortRestDiceSelector}, ${spellModifierSelector}`;
+
+const createLiveDiceLink = (source: HTMLElement, label: string | undefined) => {
+  if (!source.matches(spellModifierSelector)) {
+    const roll = getRollFromNode(source);
+    return roll && talespireLink(label, roll, source);
+  }
+
+  const amount = document.createElement("span");
+  amount.className = source.className;
+  const text = document.createTextNode(source.textContent);
+  amount.append(text);
+  embedInText(text, label);
+  return amount.querySelector("button") && amount;
+};
+
+// D&D Beyond updates the original nodes. Render a sibling for each live roll.
+const processLiveDice = (
+  pane: Element,
+  sourceSelector: string,
   label: string | undefined,
-  diceButton: HTMLElement,
 ) => {
-  diceButton.style.display = "none";
-  const parent = diceButton.parentElement;
-  if (!parent) {
-    return;
+  const displaySelector = ".tales-beyond-extension-live-dice";
+  for (const display of pane.querySelectorAll(displaySelector)) {
+    if (!display.nextElementSibling?.matches("[data-ts-dice-source]")) {
+      display.remove();
+    }
   }
 
-  const roll = getRollFromNode(diceButton);
-  if (!roll) {
-    return;
-  }
+  for (const source of pane.querySelectorAll<HTMLElement>(sourceSelector)) {
+    if (source.matches(displaySelector)) {
+      continue;
+    }
+    const previous = source.previousElementSibling;
+    const display = previous?.matches(displaySelector) ? previous : null;
+    const next = createLiveDiceLink(source, label);
+    source.toggleAttribute("data-ts-dice-source", !!next);
+    if (!next) {
+      display?.remove();
+      continue;
+    }
 
-  const ourButton = parent.querySelector(".tales-beyond-extension-hit-dice");
-  const tsLink = talespireLink(label, roll, diceButton);
-  tsLink.classList.add("tales-beyond-extension-hit-dice");
-
-  if (ourButton) {
-    ourButton.replaceWith(tsLink);
-  } else {
-    parent.appendChild(tsLink);
+    next.classList.add("tales-beyond-extension-live-dice");
+    if (!next.isEqualNode(display)) {
+      display?.remove();
+      source.before(next);
+    }
   }
 };
 
-const hijackSidebar = () => {
+export const hijackSidebar = () => {
   const sidebarPaneSelector = ".ct-sidebar__portal";
   const refresh = () => {
     const paneContent =
@@ -76,6 +102,7 @@ const hijackSidebar = () => {
     }
 
     const label = headerNode.textContent?.trim();
+    processLiveDice(paneContent, sidebarDiceSelector, label);
     processBlockAttributes(paneContent, label);
     processBlockAbilities(paneContent, label);
     processBlockTidbits(paneContent, label);
@@ -84,16 +111,6 @@ const hijackSidebar = () => {
     for (const node of getTextNodes(paneContent)) {
       const parentElement = node.parentElement;
       if (!parentElement) {
-        continue;
-      }
-
-      const isShortRestContainer =
-        parentElement.parentElement?.classList.contains(
-          "ct-reset-pane__hitdie-manager-dice",
-        );
-      // Match short rest dice
-      if (isShortRestContainer) {
-        handleShortRestDice(label, parentElement);
         continue;
       }
 
@@ -144,6 +161,10 @@ export const processIntegratedDice = (addedNode: Node, settings: Settings) => {
   for (const diceButton of addedNode.querySelectorAll<HTMLElement>(
     ".integrated-dice__container:not(.tales-beyond-extension)",
   )) {
+    if (diceButton.closest(sidebarDiceSelector)) {
+      continue;
+    }
+
     const parentPreviousSibling =
       diceButton.parentElement?.previousElementSibling;
     const initiativeLabel = diceButton
