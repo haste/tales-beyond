@@ -152,6 +152,25 @@ const getDiceType = (diceButton: HTMLElement): RollType | undefined => {
   }
 };
 
+const watchInitiativeDice = (section: Element) => {
+  if (section.hasAttribute("data-ts-initiative")) {
+    return;
+  }
+  section.setAttribute("data-ts-initiative", "");
+  const refresh = () =>
+    processLiveDice(
+      section,
+      ".integrated-dice__container:not(.tales-beyond-extension)",
+      "Initiative",
+    );
+  refresh();
+  new MutationObserver(refresh).observe(section, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+};
+
 export const processIntegratedDice = (addedNode: Node, settings: Settings) => {
   // Only process ELEMENT_NODE's
   if (!(addedNode instanceof Element)) {
@@ -167,12 +186,15 @@ export const processIntegratedDice = (addedNode: Node, settings: Settings) => {
 
     const parentPreviousSibling =
       diceButton.parentElement?.previousElementSibling;
-    const initiativeLabel = diceButton
-      .closest("section")
-      ?.querySelector(
-        '[data-testid="combat-initiative-label"], [class*="_labelMobile__"]',
-      )
-      ?.textContent?.trim();
+    const section = diceButton.closest("section");
+    const initiativeLabel = section?.querySelector(
+      '[data-testid="combat-initiative-label"], [class*="_labelMobile__"]',
+    );
+    if (section && initiativeLabel?.textContent?.trim() === "Initiative") {
+      watchInitiativeDice(section);
+      continue;
+    }
+
     const nameSibling = getSiblingWithClass(diceButton, "__name");
     const diceType = getDiceType(diceButton);
     let diceValue = getRollFromNode(diceButton, diceType);
@@ -198,9 +220,7 @@ export const processIntegratedDice = (addedNode: Node, settings: Settings) => {
     const skillHeading = getSiblingWithClass(diceButton, "--skill", 3);
     const heading = attributeHeading || skillHeading;
     let label: string | undefined;
-    if (initiativeLabel === "Initiative") {
-      label = initiativeLabel;
-    } else if (
+    if (
       // Attributes or Skill list
       heading
     ) {
