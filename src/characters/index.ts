@@ -120,7 +120,7 @@ const getDiceType = (diceButton: HTMLElement): RollType | undefined => {
   }
 };
 
-const processIntegratedDice = (addedNode: Node, settings: Settings) => {
+export const processIntegratedDice = (addedNode: Node, settings: Settings) => {
   // Only process ELEMENT_NODE's
   if (!(addedNode instanceof Element)) {
     return;
@@ -129,10 +129,14 @@ const processIntegratedDice = (addedNode: Node, settings: Settings) => {
   for (const diceButton of addedNode.querySelectorAll<HTMLElement>(
     ".integrated-dice__container:not(.tales-beyond-extension)",
   )) {
-    const previousSibling = diceButton.previousElementSibling;
     const parentPreviousSibling =
       diceButton.parentElement?.previousElementSibling;
-    const parentNextSibling = diceButton.parentElement?.nextElementSibling;
+    const initiativeLabel = diceButton
+      .closest("section")
+      ?.querySelector(
+        '[data-testid="combat-initiative-label"], [class*="_labelMobile__"]',
+      )
+      ?.textContent?.trim();
     const nameSibling = getSiblingWithClass(diceButton, "__name");
     const diceType = getDiceType(diceButton);
     let diceValue = getRollFromNode(diceButton, diceType);
@@ -158,7 +162,9 @@ const processIntegratedDice = (addedNode: Node, settings: Settings) => {
     const skillHeading = getSiblingWithClass(diceButton, "--skill", 3);
     const heading = attributeHeading || skillHeading;
     let label: string | undefined;
-    if (
+    if (initiativeLabel === "Initiative") {
+      label = initiativeLabel;
+    } else if (
       // Attributes or Skill list
       heading
     ) {
@@ -173,16 +179,6 @@ const processIntegratedDice = (addedNode: Node, settings: Settings) => {
       if (abbr) {
         label = `${abbr.title} (Saving)`;
       }
-    } else if (
-      // Initiative (Mobile)
-      parentNextSibling?.className.includes("_labelMobile")
-    ) {
-      label = parentNextSibling.textContent ?? undefined;
-    } else if (
-      // Initiative
-      previousSibling?.tagName === "H2"
-    ) {
-      label = previousSibling.textContent ?? undefined;
     } else if (
       // Actions and Spells
       nameSibling

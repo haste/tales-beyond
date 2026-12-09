@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Bug fixes
+
+ * Fixed a missing initiative roll label when the mobile sheet shows an advantage indicator.
+
 ## 1.0.0 (2026-09-13)
 
 ### Enhancements
