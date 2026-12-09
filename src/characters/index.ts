@@ -51,7 +51,7 @@ const handleShortRestDice = (
 
 const hijackSidebar = () => {
   const sidebarPaneSelector = ".ct-sidebar__portal";
-  const callback: MutationCallback = (_mutationList, observer) => {
+  const refresh = () => {
     const paneContent =
       document.querySelector<HTMLElement>(sidebarPaneSelector);
     const headerNode = document.querySelector(".ct-sidebar__heading");
@@ -60,6 +60,20 @@ const hijackSidebar = () => {
     }
 
     observer.disconnect();
+
+    const healing = paneContent.querySelector<HTMLElement>(
+      '.ct-reset-pane__recover-max-hp [role="checkbox"]:last-child',
+    );
+    if (
+      healing?.textContent?.trim() ===
+        "Automatically apply healing with dice result" &&
+      !healing.inert
+    ) {
+      if (healing.getAttribute("aria-checked") === "true") {
+        healing.click();
+      }
+      healing.inert = true;
+    }
 
     const label = headerNode.textContent?.trim();
     processBlockAttributes(paneContent, label);
@@ -98,11 +112,12 @@ const hijackSidebar = () => {
     });
   };
 
-  const observer = namedObserver("sidebar", callback);
+  const observer = namedObserver("sidebar", refresh);
   const paneContent = document.querySelector(sidebarPaneSelector);
   if (!paneContent) {
     return;
   }
+  refresh();
   observer.observe(paneContent, {
     childList: true,
     subtree: true,
@@ -289,7 +304,7 @@ export const characterAppWatcher = () => {
   characterObserver.observe(appNode, options);
 };
 
-export const sidebarPortalWatcher = () => {
+export const sidebarPortalWatcher = async () => {
   const callback: MutationCallback = async (mutationList, _observer) => {
     if (await character.isDeactivated()) {
       return;
@@ -319,6 +334,9 @@ export const sidebarPortalWatcher = () => {
 
   const sidebarObserver = namedObserver("sidebar-portal", callback);
   sidebarObserver.observe(document.body, { childList: true });
+  if (!(await character.isDeactivated())) {
+    hijackSidebar();
+  }
 };
 
 const showEnableDiceDialog = () => {
