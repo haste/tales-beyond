@@ -13,7 +13,7 @@
         "adm-zip": "^0.6.0",
         "bootstrap": "^5.3.8",
         "chrome-webstore-upload-cli": "^4.0.2",
-        "global-jsdom": "^30.0.0",
+        "global-jsdom": "^31.0.0",
         "prettier": "3.10.2",
         "sass": "^1.107.1",
         "typescript": "^7.0.2",
@@ -424,7 +424,7 @@
 
     "global-directory": ["global-directory@4.0.1", "", { "dependencies": { "ini": "4.1.1" } }, "sha512-wHTUcDUoZ1H5/0iVqEudYW4/kAlN5cZ3j/bXn0Dpbizl9iaUVeWSHqiOjsgk6OW2bkLclbBjzewBz6weQ1zA2Q=="],
 
-    "global-jsdom": ["global-jsdom@30.0.0", "", { "peerDependencies": { "jsdom": ">=30 <31" } }, "sha512-X7oTdIs442ApUNvzHlDtoFfTyVVCFsO3wwKYNTziacCgxH+l+z9ZVeakLpK8SGOJKdCKR7xMPoZ848ZdEHc+RA=="],
+    "global-jsdom": ["global-jsdom@31.0.0", "", { "peerDependencies": { "jsdom": ">=31 <32" } }, "sha512-95yq+7wj/zyL+IciVMF3Kjt78eakZLgFH7/EfrG+zi0HpWemsOqkxM1A5ZXRrkwZ1/6awYLPMf0apVmapeb1Nw=="],
 
     "globals": ["globals@14.0.0", "", {}, "sha512-oahGvuMGQlPw/ivIYBjVSrWAfWLBeku5tpPE2fOPLi+WHffIWbuh2tCjhyQhTBPMf5E9jDEH4FOmTYgYwbKwtQ=="],
 
